@@ -1,0 +1,1684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1e3a2f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/jpeg" href="./icon-192.jpg" />
+  <link rel="apple-touch-icon" href="./icon-192.jpg" />
+  <title>Mara Local Explorer</title>
+  <style>
+    :root {
+      --primary: #1e3a2f;
+      --primary-light: #2d5a46;
+      --accent: #d97706;
+      --bg: #f4f1ea;
+      --card: #ffffff;
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e5e0d5;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+      min-height: 100vh;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+      color: #fff;
+      padding: 16px 18px 18px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    header h1 { font-size: 1.25rem; font-weight: 700; letter-spacing: 0.2px; }
+    header p { font-size: 0.8rem; opacity: 0.9; margin-top: 2px; }
+    .badge-loc {
+      background: rgba(255,255,255,0.18);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    main { max-width: 720px; margin: 0 auto; padding: 14px; }
+
+    .tab-view { display: none; animation: fadeIn 0.2s ease; }
+    .tab-view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .card h2 { font-size: 1.05rem; margin-bottom: 10px; color: var(--primary); }
+    .card h3 { font-size: 0.95rem; margin-bottom: 6px; color: var(--primary); }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-ai { background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%); color: #fff; }
+    .btn-outline { background: transparent; border: 1.5px solid var(--primary); color: var(--primary); }
+    .btn-soft { background: rgba(30,58,47,0.08); color: var(--primary); }
+    .btn-danger { background: #fee2e2; color: var(--danger); }
+    .btn-success { background: #dcfce7; color: #15803d; }
+    .btn-sm { padding: 7px 11px; font-size: 0.8rem; border-radius: 9px; }
+    .btn-block { width: 100%; }
+
+    label { display: block; font-size: 0.82rem; font-weight: 600; margin: 10px 0 4px; color: var(--muted); }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      background: #fff;
+      color: var(--text);
+      font-family: inherit;
+    }
+    textarea { min-height: 76px; resize: vertical; }
+
+    .preview-wrap {
+      width: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #e7e5e4;
+      border: 1px dashed var(--border);
+      margin-bottom: 10px;
+      position: relative;
+      min-height: 180px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #previewCanvas { width: 100%; height: auto; display: none; }
+    .preview-placeholder {
+      text-align: center;
+      color: var(--muted);
+      padding: 28px 16px;
+      font-size: 0.9rem;
+    }
+
+    .alert {
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+      color: #78350f;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+    .alert-info {
+      background: #eff6ff;
+      border: 1px solid #93c5fd;
+      color: #1e3a8a;
+    }
+    .ai-status {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      background: #f5f3ff;
+      border: 1px solid #c4b5fd;
+      color: #4c1d95;
+      display: none;
+    }
+
+    .filter-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
+    .chip {
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      color: var(--muted);
+    }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .finding-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    .finding-img {
+      width: 100%;
+      height: 210px;
+      object-fit: cover;
+      display: block;
+      background: #d6d3d1;
+    }
+    .finding-body { padding: 12px 14px; }
+    .finding-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .cat-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(30,58,47,0.1);
+      color: var(--primary);
+    }
+    .finding-title { font-size: 1.08rem; font-weight: 700; }
+    .finding-maa { font-size: 0.88rem; color: var(--accent); font-weight: 600; margin-top: 2px; }
+    .finding-sci { font-size: 0.82rem; font-style: italic; color: var(--muted); margin-bottom: 6px; }
+    .finding-desc { font-size: 0.88rem; line-height: 1.45; color: var(--text); margin-bottom: 10px; }
+
+    .flashcard {
+      background: var(--card);
+      border: 2px solid var(--primary);
+      border-radius: 20px;
+      padding: 20px;
+      text-align: center;
+      min-height: 310px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.07);
+      margin-bottom: 14px;
+    }
+    .flashcard img {
+      width: 100%;
+      max-height: 180px;
+      object-fit: cover;
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+    .flashcard .fc-front-label { font-size: 1.25rem; font-weight: 700; color: var(--primary); }
+    .flashcard .fc-hint { font-size: 0.82rem; color: var(--muted); margin-top: 8px; }
+    .flashcard .fc-answer { margin-top: 10px; text-align: left; width: 100%; border-top: 1px solid var(--border); padding-top: 10px; }
+
+    .theme-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .theme-swatch {
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      cursor: pointer;
+      text-align: left;
+      background: #fff;
+    }
+    .theme-swatch.active { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(217,119,6,0.2); }
+    .swatch-bar { height: 28px; border-radius: 8px; margin-bottom: 8px; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+    .stat-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .stat-num { font-size: 1.35rem; font-weight: 800; color: var(--primary); }
+    .stat-label { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+    .status-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+    .status-active { background: #dcfce7; color: #166534; }
+    .status-pending { background: #fef3c7; color: #92400e; }
+    .status-paused { background: #fee2e2; color: #991b1b; }
+
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      z-index: 50;
+      padding-bottom: env(safe-area-inset-bottom);
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
+    }
+    .nav-btn {
+      border: none;
+      background: transparent;
+      padding: 9px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .nav-btn .ico { font-size: 1.2rem; }
+    .nav-btn.active { color: var(--primary); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #fff;
+      width: 100%;
+      max-width: 480px;
+      max-height: 92vh;
+      overflow-y: auto;
+      border-radius: 18px;
+      padding: 16px;
+      position: relative;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .modal-close {
+      border: none;
+      background: #f5f5f4;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+
+    #cameraVideo {
+      width: 100%;
+      border-radius: 12px;
+      background: #000;
+      max-height: 55vh;
+      object-fit: cover;
+      display: block;
+    }
+    #capturedPreview {
+      width: 100%;
+      border-radius: 12px;
+      max-height: 55vh;
+      object-fit: cover;
+      display: none;
+    }
+    .shutter-bar {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      margin-top: 12px;
+      gap: 10px;
+    }
+    .shutter-btn {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: 4px solid var(--primary);
+      background: #fff;
+      position: relative;
+      cursor: pointer;
+    }
+    .shutter-btn::after {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    #toast {
+      position: fixed;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1c1917;
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+    }
+    #toast.show { opacity: 1; }
+    .resource-links {
+      display: grid;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .resource-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #faf9f6;
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .resource-link:active { transform: scale(0.98); }
+    .admin-btn {
+      background: rgba(255,255,255,0.2);
+      border: 1px solid rgba(255,255,255,0.45);
+      color: #fff;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .admin-btn.unlocked {
+      background: #fde68a;
+      color: #1e3a2f;
+      border-color: #fde68a;
+    }
+    .admin-only-locked {
+      opacity: 0.45;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div>
+      <h1>Mara Local Explorer</h1>
+      <p>AI Identifier • Plants, Animals &amp; Birds (Maa &amp; Scientific)</p>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;">
+      <span class="badge-loc">📍 Mara / Narok</span>
+      <button id="adminToggleBtn" class="admin-btn" onclick="openAdminModal()">🔒 Admin</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- TAB 1: EXPLORE / CAPTURE -->
+  <section id="tab-explore" class="tab-view active">
+    <div class="card">
+      <h2>📸 Capture or Upload Finding</h2>
+      <div id="cameraFallbackBanner" class="alert" style="display:none;">
+        <strong>Camera note:</strong> Live in-app camera requires HTTPS and camera permission. You can always use the <strong>Device Camera</strong> button below.
+      </div>
+      <div class="preview-wrap">
+        <div id="previewPlaceholder" class="preview-placeholder">
+          Take a photo or choose one from your gallery.<br/>Then tap <strong>Identify with AI</strong> to fill in the English, Maa &amp; scientific names!
+        </div>
+        <canvas id="previewCanvas"></canvas>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" style="flex:1" onclick="openCameraModal()">🎥 Live Camera</button>
+        <button class="btn btn-accent" style="flex:1" onclick="triggerNativeCamera()">📷 Device Camera</button>
+        <button class="btn btn-outline" style="flex:1" onclick="triggerGallery()">🖼️ Gallery</button>
+      </div>
+
+      <div style="margin-top:10px;">
+        <button id="aiIdentifyBtn" class="btn btn-ai btn-block" onclick="identifyWithAI()">✨ Identify with AI (English, Maa &amp; Scientific)</button>
+      </div>
+      <div id="aiStatusBox" class="ai-status"></div>
+
+      <input id="nativeCameraInput" type="file" accept="image/*" capture="environment" style="display:none" onchange="handleFileSelect(event)" />
+      <input id="galleryInput" type="file" accept="image/*" style="display:none" onchange="handleFileSelect(event)" />
+    </div>
+
+    <div class="card">
+      <h2 id="formHeading">📝 Finding Details</h2>
+      <input type="hidden" id="editingId" value="" />
+
+      <label for="fCategory">Category</label>
+      <select id="fCategory" onchange="redrawPreview()">
+        <option value="Plant">🌿 Plant</option>
+        <option value="Animal">🦁 Animal</option>
+        <option value="Bird">🦅 Bird</option>
+      </select>
+
+      <label for="fName">Common / English Name</label>
+      <input id="fName" type="text" placeholder="e.g. Umbrella Thorn Acacia" oninput="redrawPreview()" />
+
+      <label for="fMaa">Maa Language Name</label>
+      <input id="fMaa" type="text" placeholder="e.g. Sagararam" oninput="redrawPreview()" />
+
+      <label for="fSci">Scientific Name</label>
+      <input id="fSci" type="text" placeholder="e.g. Acacia tortilis" oninput="redrawPreview()" />
+
+      <label for="fDesc">Description / Notes</label>
+      <textarea id="fDesc" placeholder="Key features, uses, habitat, or facts for learning..." oninput="redrawPreview()"></textarea>
+
+      <label style="display:flex;align-items:center;gap:8px;margin-top:12px;cursor:pointer;">
+        <input type="checkbox" id="fOverlay" checked style="width:auto;" onchange="redrawPreview()" />
+        Embed Name, Maa &amp; Description on the picture
+      </label>
+
+      <div class="btn-row" style="margin-top:14px;">
+        <button class="btn btn-primary" style="flex:1" onclick="saveFinding()">💾 Save Finding</button>
+        <button class="btn btn-soft" onclick="downloadLabeledImage()">⬇️ Save Image</button>
+        <button class="btn btn-soft" onclick="resetForm()">↺ Clear</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: FINDINGS -->
+  <section id="tab-findings" class="tab-view">
+    <div class="card">
+      <input id="searchInput" type="search" placeholder="Search English, Maa, or scientific name..." oninput="renderFindings()" />
+    </div>
+    <div class="filter-row">
+      <button class="chip active" onclick="setFilter('All', this)">All</button>
+      <button class="chip" onclick="setFilter('Plant', this)">🌿 Plants</button>
+      <button class="chip" onclick="setFilter('Animal', this)">🦁 Animals</button>
+      <button class="chip" onclick="setFilter('Bird', this)">🦅 Birds</button>
+    </div>
+    <div id="findingsList"></div>
+  </section>
+
+  <!-- TAB 3: STUDY MODE -->
+  <section id="tab-study" class="tab-view">
+    <div class="card">
+      <h2>📚 Study Flashcards</h2>
+      <p style="font-size:0.85rem;color:var(--muted);">Tap the card to reveal the Maa name, scientific name, and notes.</p>
+    </div>
+    <div id="studyContainer"></div>
+    <div class="btn-row">
+      <button class="btn btn-outline" style="flex:1" onclick="prevCard()">← Previous</button>
+      <button class="btn btn-primary" style="flex:1" onclick="nextCard()">Next →</button>
+    </div>
+  </section>
+
+  <!-- TAB 4: ACCESS / SUBSCRIPTIONS -->
+  <section id="tab-access" class="tab-view">
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-num" id="statTotalFriends">0</div>
+        <div class="stat-label">Total Friends</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="statActive">0</div>
+        <div class="stat-label">Active Subscribers</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="statPending">0</div>
+        <div class="stat-label">Pending / Paused</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="statRevenue">KES 0</div>
+        <div class="stat-label">Est. Monthly Revenue</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <h2 style="margin:0;">👥 Friend Access</h2>
+        <button class="btn btn-primary btn-sm" onclick="openFriendModal()">+ Add Friend</button>
+      </div>
+    </div>
+
+    <div id="friendsList"></div>
+  </section>
+
+  <!-- TAB 5: THEME & AI SETTINGS -->
+  <section id="tab-theme" class="tab-view">
+    <div class="card">
+      <h2>🛡️ Admin Controls (John)</h2>
+      <p style="font-size:0.84rem;color:var(--muted);margin-bottom:8px;">
+        Protect subscriptions, AI keys, editing, deleting, and backups with your private Admin PIN. Default PIN: <strong>1234</strong>.
+      </p>
+      <label for="newAdminPin">Change Admin PIN (4+ digits)</label>
+      <input id="newAdminPin" type="password" inputmode="numeric" placeholder="Enter new PIN..." />
+      <div class="btn-row" style="margin-top:10px;">
+        <button class="btn btn-primary btn-sm" onclick="changeAdminPin()">🔑 Update PIN</button>
+        <button class="btn btn-danger btn-sm" onclick="lockAdmin()">🔒 Lock Admin Mode</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🤖 AI Identifier Setup</h2>
+      <p style="font-size:0.84rem;color:var(--muted);margin-bottom:8px;">
+        Add your free Google Gemini API key to enable live photo identification on GitHub Pages. It is saved privately on your phone only.
+      </p>
+      <label for="geminiApiKey">Gemini API Key</label>
+      <input id="geminiApiKey" type="password" placeholder="AIzaSy..." />
+      <label style="display:flex;align-items:center;gap:8px;margin-top:10px;cursor:pointer;">
+        <input type="checkbox" id="autoIdentifyToggle" checked style="width:auto;" />
+        Automatically identify right after taking/uploading a photo
+      </label>
+      <div class="btn-row" style="margin-top:12px;">
+        <button class="btn btn-primary btn-sm" onclick="saveAiSettings()">💾 Save AI Settings</button>
+        <button class="btn btn-danger btn-sm" onclick="clearAiKey()">Clear Key</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🎨 Color-Code Your App</h2>
+      <p style="font-size:0.85rem;color:var(--muted);margin-bottom:12px;">Pick a Mara-inspired wallpaper and color palette.</p>
+      <div class="theme-grid" id="themeGrid"></div>
+    </div>
+    <div class="card">
+      <h3>ℹ️ Backup &amp; Storage</h3>
+      <p style="font-size:0.85rem;color:var(--muted);margin-bottom:10px;">All findings and friends are saved automatically on your device.</p>
+      <div class="btn-row">
+        <button class="btn btn-soft btn-sm" onclick="exportBackup()">Export JSON Backup</button>
+        <button class="btn btn-danger btn-sm" onclick="resetStarterData()">Restore Starter Plants</button>
+      </div>
+    </div>
+  </section>
+  <!-- TAB 6: RESOURCES & ONLINE RECOGNITION -->
+  <section id="tab-resources" class="tab-view">
+    <div class="card">
+      <h2>🌐 Online Recognition &amp; Learning Resources</h2>
+      <p style="font-size:0.85rem;color:var(--muted);line-height:1.45;">
+        Open an online identifier in a new tab to recognize birds, animals, or plants, then use the quick-fill form below to format and save them into your Mara Local Explorer cards.
+      </p>
+      <div class="resource-links">
+        <a class="resource-link" href="https://www.inaturalist.org/" target="_blank" rel="noopener">
+          <span>🦋 iNaturalist (Birds, Animals &amp; Plants)</span>
+          <span>↗</span>
+        </a>
+        <a class="resource-link" href="https://merlin.allaboutbirds.org/" target="_blank" rel="noopener">
+          <span>🦅 Merlin Bird ID (Birds)</span>
+          <span>↗</span>
+        </a>
+        <a class="resource-link" href="https://plantnet.org/" target="_blank" rel="noopener">
+          <span>🌿 Pl@ntNet (Plants)</span>
+          <span>↗</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>⚡ Quick-Fill Finding Card</h2>
+      <p style="font-size:0.84rem;color:var(--muted);margin-bottom:6px;">
+        Format an identification from an online app with English, Maa, and scientific names so it appears in <strong>Findings</strong> and <strong>Study</strong>.
+      </p>
+      <form id="mleQuickFillForm" onsubmit="handleQuickFillSubmit(event)">
+        <label for="qfCategory">Category</label>
+        <select id="qfCategory">
+          <option value="Plant">🌿 Plant</option>
+          <option value="Animal">🦁 Animal</option>
+          <option value="Bird">🦅 Bird</option>
+        </select>
+
+        <label for="qfName">Common / English Name *</label>
+        <input id="qfName" type="text" required placeholder="e.g. Umbrella Thorn Acacia" />
+
+        <label for="qfMaa">Maa Language Name</label>
+        <input id="qfMaa" type="text" placeholder="e.g. Sagararam" />
+
+        <label for="qfSci">Scientific Name</label>
+        <input id="qfSci" type="text" placeholder="e.g. Acacia tortilis" style="font-style:italic;" />
+
+        <label for="qfSource">Source App</label>
+        <select id="qfSource">
+          <option value="iNaturalist">iNaturalist</option>
+          <option value="Merlin Bird ID">Merlin Bird ID</option>
+          <option value="Pl@ntNet">Pl@ntNet</option>
+          <option value="Field Observation">Field Observation</option>
+        </select>
+
+        <label for="qfDesc">Short Learning Notes (uses, habitat, traits)</label>
+        <textarea id="qfDesc" placeholder="Key features or learning notes for your learners..."></textarea>
+
+        <div class="btn-row" style="margin-top:12px;">
+          <button type="submit" class="btn btn-primary btn-block">💾 Add Formatted Card to Findings</button>
+        </div>
+      </form>
+      <p id="qfStatus" style="margin-top:8px;font-size:0.84rem;color:var(--primary);font-weight:600;"></p>
+    </div>
+
+    <div class="card">
+      <h3>📤 Export / Import for Learners</h3>
+      <p style="font-size:0.84rem;color:var(--muted);margin-bottom:10px;">
+        Export your formatted cards as JSON to share with learners, or import a learner's JSON file directly into your app.
+      </p>
+      <div class="btn-row">
+        <button type="button" class="btn btn-soft btn-sm" onclick="exportBackup()">⬇️ Export Findings (.json)</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('importFindingsInput').click()">⬆️ Import Learner JSON</button>
+      </div>
+      <input id="importFindingsInput" type="file" accept="application/json" style="display:none" onchange="handleImportFindings(event)" />
+    </div>
+  </section>
+</main>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" onclick="switchTab('explore', this)"><span class="ico">📸</span>Explore</button>
+  <button class="nav-btn" onclick="switchTab('findings', this)"><span class="ico">🗂️</span>Findings</button>
+  <button class="nav-btn" onclick="switchTab('study', this)"><span class="ico">📚</span>Study</button>
+  <button class="nav-btn" onclick="switchTab('access', this)"><span class="ico">👥</span>Access</button>
+  <button class="nav-btn" onclick="switchTab('resources', this)"><span class="ico">🌐</span>Learn</button>
+  <button class="nav-btn" onclick="switchTab('theme', this)"><span class="ico">🎨</span>Theme</button>
+</nav>
+
+<!-- Live Camera Modal -->
+<div id="cameraModal" class="modal-backdrop">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 style="margin:0;">🎥 In-App Camera</h3>
+      <button class="modal-close" onclick="closeCameraModal()">×</button>
+    </div>
+    <div id="cameraErrorBox" class="alert" style="display:none;"></div>
+    <video id="cameraVideo" autoplay playsinline webkit-playsinline muted></video>
+    <img id="capturedPreview" alt="Captured photo preview" />
+    <div id="liveControls" class="shutter-bar">
+      <button class="btn btn-soft btn-sm" onclick="toggleCameraFacing()">🔄 Flip</button>
+      <button class="shutter-btn" onclick="capturePhoto()" title="Take Photo"></button>
+      <button class="btn btn-accent btn-sm" onclick="closeCameraModal(); triggerNativeCamera();">📷 Device</button>
+    </div>
+    <div id="reviewControls" class="btn-row" style="display:none;margin-top:12px;">
+      <button class="btn btn-outline" style="flex:1" onclick="retakePhoto()">↺ Retake</button>
+      <button class="btn btn-primary" style="flex:1" onclick="useCapturedPhoto()">✅ Use Photo</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add/Edit Friend Modal -->
+<div id="friendModal" class="modal-backdrop">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 id="friendModalTitle" style="margin:0;">Add Friend Subscriber</h3>
+      <button class="modal-close" onclick="closeFriendModal()">×</button>
+    </div>
+    <input type="hidden" id="editFriendId" />
+    <label for="frName">Friend's Name</label>
+    <input id="frName" type="text" placeholder="e.g. Amos Ole..." />
+    <label for="frPhone">Phone / WhatsApp Number</label>
+    <input id="frPhone" type="tel" placeholder="e.g. 254712345678" />
+    <label for="frPlan">Subscription Plan</label>
+    <select id="frPlan">
+      <option value="Free Trial|0|7">Free Trial (KES 0 / 7 days)</option>
+      <option value="Monthly Learner|300|30" selected>Monthly Learner (KES 300 / 30 days)</option>
+      <option value="Annual Explorer|2500|365">Annual Explorer (KES 2,500 / 1 year)</option>
+      <option value="Group/Guide Pass|1200|30">Group/Guide Pass (KES 1,200 / 30 days)</option>
+    </select>
+    <label for="frPayment">Payment Method</label>
+    <select id="frPayment">
+      <option value="M-Pesa">M-Pesa</option>
+      <option value="Cash">Cash</option>
+      <option value="Bank">Bank Transfer</option>
+    </select>
+    <label for="frStatus">Status</label>
+    <select id="frStatus">
+      <option value="active">Active</option>
+      <option value="pending">Pending</option>
+      <option value="paused">Paused</option>
+    </select>
+    <label for="frNotes">Notes</label>
+    <input id="frNotes" type="text" placeholder="e.g. Learning Mara birds & trees" />
+    <div class="btn-row" style="margin-top:14px;">
+      <button class="btn btn-primary btn-block" onclick="saveFriend()">💾 Save Subscriber</button>
+    </div>
+  </div>
+</div>
+
+<!-- Admin PIN Modal -->
+<div id="adminModal" class="modal-backdrop">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 id="adminModalTitle" style="margin:0;">🛡️ Admin Access</h3>
+      <button class="modal-close" onclick="closeAdminModal()">×</button>
+    </div>
+    <div id="adminLockedView">
+      <p style="font-size:0.88rem;color:var(--muted);margin-bottom:10px;">
+        Enter your Admin PIN to unlock full control over subscriptions, findings, AI settings, and themes.
+      </p>
+      <label for="adminPinInput">Admin PIN (Default: 1234)</label>
+      <input id="adminPinInput" type="password" inputmode="numeric" placeholder="••••" onkeydown="if(event.key==='Enter') unlockAdmin();" />
+      <div class="btn-row" style="margin-top:12px;">
+        <button class="btn btn-primary btn-block" onclick="unlockAdmin()">🔓 Unlock Admin Mode</button>
+      </div>
+    </div>
+    <div id="adminUnlockedView" style="display:none;">
+      <div class="alert alert-info">
+        <strong>Admin Mode Active:</strong> You have full control over all tabs, editing, deleting, friend subscriptions, AI key, and backups.
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-danger btn-block" onclick="lockAdmin(); closeAdminModal();">🔒 Lock Admin Mode (Learner View)</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  const STORAGE_FINDINGS = 'mara_explorer_findings_v1';
+  const STORAGE_FRIENDS  = 'mara_explorer_friends_v1';
+  const STORAGE_THEME    = 'mara_explorer_theme_v1';
+  const STORAGE_API_KEY  = 'mara_explorer_gemini_key_v1';
+  const STORAGE_AUTO_AI  = 'mara_explorer_auto_ai_v1';
+  const STORAGE_ADMIN_PIN = 'mara_explorer_admin_pin_v1';
+  const STORAGE_ADMIN_SESSION = 'mara_explorer_admin_unlocked_v1';
+  let isAdmin = sessionStorage.getItem(STORAGE_ADMIN_SESSION) === 'true';
+
+  const THEMES = [
+    { id: 'savanna', name: 'Savanna Forest', primary: '#1e3a2f', light: '#2d5a46', accent: '#d97706', bg: '#f4f1ea' },
+    { id: 'acacia',  name: 'Acacia Sunset',  primary: '#7c2d12', light: '#b45309', accent: '#0f766e', bg: '#fff7ed' },
+    { id: 'sky',     name: 'Mara Sky',       primary: '#1e3a8a', light: '#2563eb', accent: '#d97706', bg: '#eff6ff' },
+    { id: 'earth',   name: 'Red Soil',       primary: '#4a2511', light: '#7c3f1d', accent: '#16a34a', bg: '#f7f1ec' }
+  ];
+
+  function makePlaceholderSVG(title, maa, bg1, bg2, emoji) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="540">
+      <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="${bg1}"/><stop offset="100%" stop-color="${bg2}"/>
+      </linearGradient></defs>
+      <rect width="800" height="540" fill="url(#g)"/>
+      <text x="400" y="210" font-size="110" text-anchor="middle">${emoji}</text>
+      <text x="400" y="310" font-family="sans-serif" font-size="44" font-weight="bold" fill="#ffffff" text-anchor="middle">${title}</text>
+      <text x="400" y="365" font-family="sans-serif" font-size="30" fill="#fde68a" text-anchor="middle">Maa: ${maa}</text>
+    </svg>`;
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+
+  const STARTER_FINDINGS = [
+    {
+      id: 'starter-1',
+      category: 'Plant',
+      name: 'Simple-spined Num-num',
+      maa: 'Ilamuriak',
+      sci: 'Carissa spinarum',
+      desc: 'Hardy thorny shrub with fragrant white flowers and edible dark purple berries. Traditionally valued for its roots in Maasai herbal medicine.',
+      image: makePlaceholderSVG('Simple-spined Num-num', 'Ilamuriak', '#1e3a2f', '#3f6212', '🌿'),
+      date: 'Starter Card'
+    },
+    {
+      id: 'starter-2',
+      category: 'Plant',
+      name: 'Umbrella Thorn Acacia',
+      maa: 'Sagararam',
+      sci: 'Acacia tortilis',
+      desc: 'Iconic flat-topped savanna tree providing vital shade and nutritious seed pods for wildlife and livestock.',
+      image: makePlaceholderSVG('Umbrella Thorn Acacia', 'Sagararam', '#365314', '#b45309', '🌳'),
+      date: 'Starter Card'
+    },
+    {
+      id: 'starter-3',
+      category: 'Plant',
+      name: 'Sausage Tree',
+      maa: 'Oldarpoi',
+      sci: 'Kigelia africana',
+      desc: 'Recognizable by its large, heavy sausage-shaped fruits hanging on long stalks. A landmark tree along Mara riverbanks.',
+      image: makePlaceholderSVG('Sausage Tree', 'Oldarpoi', '#14532d', '#4d7c0f', '🍃'),
+      date: 'Starter Card'
+    },
+    {
+      id: 'starter-4',
+      category: 'Plant',
+      name: 'Mountain Rock Fig',
+      maa: "Olng'aboli",
+      sci: 'Ficus glumosa',
+      desc: 'Resilient fig tree that often grows over rocks and escarpments, bearing figs loved by birds and baboons.',
+      image: makePlaceholderSVG('Mountain Rock Fig', "Olng'aboli", '#1c3b2b', '#0f766e', '🌱'),
+      date: 'Starter Card'
+    }
+  ];
+
+  const STARTER_FRIENDS = [
+    {
+      id: 'fr-1',
+      name: 'Amos (Sample Learner)',
+      phone: '254700000001',
+      plan: 'Monthly Learner',
+      price: 300,
+      payment: 'M-Pesa',
+      status: 'active',
+      expiry: new Date(Date.now() + 25*86400000).toISOString().slice(0,10),
+      notes: 'Mara plants & trees'
+    }
+  ];
+
+  let findings = JSON.parse(localStorage.getItem(STORAGE_FINDINGS) || 'null') || STARTER_FINDINGS;
+  let friends  = JSON.parse(localStorage.getItem(STORAGE_FRIENDS)  || 'null') || STARTER_FRIENDS;
+  let currentFilter = 'All';
+  let currentImageObj = null;
+  let currentImageDataUrl = '';
+  let studyIndex = 0;
+  let studyFlipped = false;
+
+  let mediaStream = null;
+  let currentFacingMode = 'environment';
+  let capturedDataUrl = '';
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  function applyTheme(themeId) {
+    const theme = THEMES.find(t => t.id === themeId) || THEMES[0];
+    const r = document.documentElement.style;
+    r.setProperty('--primary', theme.primary);
+    r.setProperty('--primary-light', theme.light);
+    r.setProperty('--accent', theme.accent);
+    r.setProperty('--bg', theme.bg);
+    localStorage.setItem(STORAGE_THEME, theme.id);
+    renderThemes(theme.id);
+  }
+
+  function renderThemes(activeId) {
+    const grid = document.getElementById('themeGrid');
+    grid.innerHTML = THEMES.map(t => `
+      <div class="theme-swatch ${t.id === activeId ? 'active' : ''}" onclick="applyTheme('${t.id}')">
+        <div class="swatch-bar" style="background:linear-gradient(90deg, ${t.primary}, ${t.light}, ${t.accent});"></div>
+        <strong style="font-size:0.88rem;">${t.name}</strong>
+      </div>
+    `).join('');
+  }
+
+  function getAdminPin() {
+    return localStorage.getItem(STORAGE_ADMIN_PIN) || '1234';
+  }
+  function updateAdminUI() {
+    const btn = document.getElementById('adminToggleBtn');
+    if (btn) {
+      btn.textContent = isAdmin ? '🔓 Admin' : '🔒 Admin';
+      btn.classList.toggle('unlocked', isAdmin);
+    }
+    const locked = document.getElementById('adminLockedView');
+    const unlocked = document.getElementById('adminUnlockedView');
+    if (locked && unlocked) {
+      locked.style.display = isAdmin ? 'none' : 'block';
+      unlocked.style.display = isAdmin ? 'block' : 'none';
+    }
+  }
+  function openAdminModal() {
+    updateAdminUI();
+    document.getElementById('adminPinInput').value = '';
+    document.getElementById('adminModal').classList.add('open');
+  }
+  function closeAdminModal() {
+    document.getElementById('adminModal').classList.remove('open');
+  }
+  function unlockAdmin() {
+    const pin = document.getElementById('adminPinInput').value.trim();
+    if (pin === getAdminPin()) {
+      isAdmin = true;
+      sessionStorage.setItem(STORAGE_ADMIN_SESSION, 'true');
+      updateAdminUI();
+      closeAdminModal();
+      renderFindings();
+      showToast('Admin Mode unlocked! Full control enabled.');
+    } else {
+      showToast('Incorrect Admin PIN.');
+    }
+  }
+  function lockAdmin() {
+    isAdmin = false;
+    sessionStorage.removeItem(STORAGE_ADMIN_SESSION);
+    updateAdminUI();
+    renderFindings();
+    switchTab('explore', document.querySelectorAll('.nav-btn')[0]);
+    showToast('Locked to Learner View.');
+  }
+  function changeAdminPin() {
+    if (!isAdmin) { openAdminModal(); return; }
+    const np = document.getElementById('newAdminPin').value.trim();
+    if (np.length < 4) { showToast('PIN must be at least 4 characters.'); return; }
+    localStorage.setItem(STORAGE_ADMIN_PIN, np);
+    document.getElementById('newAdminPin').value = '';
+    showToast('Admin PIN updated!');
+  }
+
+  function switchTab(tabName, btn) {
+    if ((tabName === 'access' || tabName === 'theme') && !isAdmin) {
+      openAdminModal();
+      showToast('Admin PIN required for ' + tabName);
+      return;
+    }
+    document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
+    document.getElementById('tab-' + tabName).classList.add('active');
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    if (tabName === 'findings') renderFindings();
+    if (tabName === 'study') renderStudy();
+    if (tabName === 'access') renderFriends();
+  }
+
+  // AI Settings
+  function loadAiSettings() {
+    document.getElementById('geminiApiKey').value = localStorage.getItem(STORAGE_API_KEY) || '';
+    const auto = localStorage.getItem(STORAGE_AUTO_AI);
+    document.getElementById('autoIdentifyToggle').checked = auto === null ? true : auto === 'true';
+  }
+  function saveAiSettings() {
+    const key = document.getElementById('geminiApiKey').value.trim();
+    const auto = document.getElementById('autoIdentifyToggle').checked;
+    if (key) localStorage.setItem(STORAGE_API_KEY, key);
+    else localStorage.removeItem(STORAGE_API_KEY);
+    localStorage.setItem(STORAGE_AUTO_AI, String(auto));
+    showToast('AI settings saved!');
+  }
+  function clearAiKey() {
+    localStorage.removeItem(STORAGE_API_KEY);
+    document.getElementById('geminiApiKey').value = '';
+    showToast('API key removed.');
+  }
+
+  // AI Identifier using Gemini Vision API
+  function setAiStatus(msg, show = true) {
+    const box = document.getElementById('aiStatusBox');
+    box.innerHTML = msg;
+    box.style.display = show ? 'block' : 'none';
+  }
+
+  async function identifyWithAI() {
+    if (!currentImageObj || !currentImageDataUrl) {
+      showToast('Take or upload a photo first.');
+      return;
+    }
+    const apiKey = (localStorage.getItem(STORAGE_API_KEY) || '').trim();
+    if (!apiKey) {
+      setAiStatus('🔑 <strong>API Key needed:</strong> Open the <strong>Theme</strong> tab → paste your free Google Gemini API key under <strong>AI Identifier Setup</strong>, then tap <strong>Identify with AI</strong>.');
+      showToast('Add your Gemini API key in Theme tab');
+      return;
+    }
+
+    const btn = document.getElementById('aiIdentifyBtn');
+    btn.disabled = true;
+    btn.textContent = '⏳ Identifying with AI...';
+    setAiStatus('Analyzing photo for English, Maa &amp; scientific name...');
+
+    try {
+      const tempCanvas = document.createElement('canvas');
+      const maxDim = 800;
+      const scale = Math.min(1, maxDim / Math.max(currentImageObj.width, currentImageObj.height));
+      tempCanvas.width = Math.round(currentImageObj.width * scale);
+      tempCanvas.height = Math.round(currentImageObj.height * scale);
+      tempCanvas.getContext('2d').drawImage(currentImageObj, 0, 0, tempCanvas.width, tempCanvas.height);
+      const base64Data = tempCanvas.toDataURL('image/jpeg', 0.82).split(',')[1];
+
+      const prompt = `You are a wildlife and botanical guide in the Maasai Mara / Narok ecosystem in Kenya.
+Identify the main plant, animal, or bird in this photo.
+Respond ONLY with a valid JSON object (no markdown, no extra text) using this exact shape:
+{
+  "category": "Plant" or "Animal" or "Bird",
+  "name": "Common English name",
+  "maa": "Maa language name (or 'Unknown' if not sure)",
+  "sci": "Scientific Latin name",
+  "desc": "Concise 1-2 sentence educational description including habitat or traditional Maasai use if relevant."
+}`;
+
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{
+            parts: [
+              { text: prompt },
+              { inline_data: { mime_type: 'image/jpeg', data: base64Data } }
+            ]
+          }]
+        })
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error((data.error && data.error.message) || 'API request failed');
+      }
+
+      const rawText = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts[0].text) || '';
+      const cleaned = rawText.replace(/```json/gi, '').replace(/```/g, '').trim();
+      const jsonMatch = cleaned.match(/\{[\s\S]*\}/);
+      if (!jsonMatch) throw new Error('Could not parse AI response.');
+
+      const result = JSON.parse(jsonMatch[0]);
+      if (result.category && ['Plant', 'Animal', 'Bird'].includes(result.category)) {
+        document.getElementById('fCategory').value = result.category;
+      }
+      if (result.name) document.getElementById('fName').value = result.name;
+      if (result.maa)  document.getElementById('fMaa').value  = result.maa;
+      if (result.sci)  document.getElementById('fSci').value  = result.sci;
+      if (result.desc) document.getElementById('fDesc').value = result.desc;
+
+      redrawPreview();
+      setAiStatus(`✅ Identified: <strong>${result.name || ''}</strong> (${result.maa || '—'}) — review and tap <strong>Save Finding</strong>.`);
+      showToast('AI identification complete!');
+    } catch (err) {
+      setAiStatus(`⚠️ <strong>AI Error:</strong> ${err.message}`);
+      showToast('AI identification failed');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '✨ Identify with AI (English, Maa & Scientific)';
+    }
+  }
+
+  function triggerNativeCamera() {
+    document.getElementById('nativeCameraInput').value = '';
+    document.getElementById('nativeCameraInput').click();
+  }
+  function triggerGallery() {
+    document.getElementById('galleryInput').value = '';
+    document.getElementById('galleryInput').click();
+  }
+
+  function handleFileSelect(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => loadImageIntoPreview(ev.target.result, true);
+    reader.readAsDataURL(file);
+  }
+
+  function loadImageIntoPreview(dataUrl, maybeAutoAi = false) {
+    const img = new Image();
+    img.onload = () => {
+      currentImageObj = img;
+      currentImageDataUrl = dataUrl;
+      redrawPreview();
+      showToast('Photo loaded!');
+      if (maybeAutoAi && localStorage.getItem(STORAGE_API_KEY) && localStorage.getItem(STORAGE_AUTO_AI) !== 'false') {
+        identifyWithAI();
+      }
+    };
+    img.src = dataUrl;
+  }
+
+  function redrawPreview() {
+    const canvas = document.getElementById('previewCanvas');
+    const placeholder = document.getElementById('previewPlaceholder');
+    if (!currentImageObj) {
+      canvas.style.display = 'none';
+      placeholder.style.display = 'block';
+      return;
+    }
+    placeholder.style.display = 'none';
+    canvas.style.display = 'block';
+
+    const ctx = canvas.getContext('2d');
+    const maxW = 900;
+    const scale = Math.min(1, maxW / currentImageObj.width);
+    const w = Math.round(currentImageObj.width * scale);
+    const h = Math.round(currentImageObj.height * scale);
+    canvas.width = w;
+    canvas.height = h;
+    ctx.drawImage(currentImageObj, 0, 0, w, h);
+
+    if (document.getElementById('fOverlay').checked) {
+      const name = document.getElementById('fName').value.trim();
+      const maa = document.getElementById('fMaa').value.trim();
+      const sci = document.getElementById('fSci').value.trim();
+      const desc = document.getElementById('fDesc').value.trim();
+      const cat = document.getElementById('fCategory').value;
+
+      if (name || maa || sci || desc) {
+        const barH = Math.max(96, Math.round(h * 0.24));
+        const grad = ctx.createLinearGradient(0, h - barH - 24, 0, h);
+        grad.addColorStop(0, 'rgba(0,0,0,0)');
+        grad.addColorStop(1, 'rgba(0,0,0,0.82)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, h - barH - 24, w, barH + 24);
+
+        const pad = Math.max(16, Math.round(w * 0.035));
+        let y = h - pad;
+        ctx.fillStyle = '#ffffff';
+
+        if (desc) {
+          ctx.font = `${Math.max(14, Math.round(w * 0.024))}px sans-serif`;
+          const shortDesc = desc.length > 90 ? desc.slice(0, 87) + '…' : desc;
+          ctx.fillText(shortDesc, pad, y);
+          y -= Math.round(w * 0.038);
+        }
+        if (maa || sci) {
+          ctx.fillStyle = '#fde68a';
+          ctx.font = `italic ${Math.max(15, Math.round(w * 0.028))}px sans-serif`;
+          const sub = [maa ? `Maa: ${maa}` : '', sci].filter(Boolean).join('  •  ');
+          ctx.fillText(sub, pad, y);
+          y -= Math.round(w * 0.042);
+        }
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `bold ${Math.max(20, Math.round(w * 0.04))}px sans-serif`;
+        ctx.fillText(`${name || 'Unnamed'} (${cat})`, pad, y);
+      }
+    }
+  }
+
+  async function openCameraModal() {
+    const modal = document.getElementById('cameraModal');
+    const errBox = document.getElementById('cameraErrorBox');
+    const video = document.getElementById('cameraVideo');
+    const preview = document.getElementById('capturedPreview');
+
+    modal.classList.add('open');
+    errBox.style.display = 'none';
+    video.style.display = 'block';
+    preview.style.display = 'none';
+    document.getElementById('liveControls').style.display = 'flex';
+    document.getElementById('reviewControls').style.display = 'none';
+
+    if (!window.isSecureContext) {
+      errBox.textContent = 'Live camera requires HTTPS (like your GitHub Pages link). Tap "Device" to use your phone camera directly.';
+      errBox.style.display = 'block';
+      document.getElementById('cameraFallbackBanner').style.display = 'block';
+      return;
+    }
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      errBox.textContent = 'Browser does not support live camera here. Tap "Device" to open your phone camera.';
+      errBox.style.display = 'block';
+      document.getElementById('cameraFallbackBanner').style.display = 'block';
+      return;
+    }
+
+    await startCameraStream();
+  }
+
+  async function startCameraStream() {
+    stopCameraStream();
+    const video = document.getElementById('cameraVideo');
+    const errBox = document.getElementById('cameraErrorBox');
+    try {
+      mediaStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: currentFacingMode }, width: { ideal: 1280 }, height: { ideal: 720 } },
+        audio: false
+      });
+    } catch (e) {
+      try {
+        mediaStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+      } catch (err2) {
+        errBox.textContent = 'Camera permission denied or unavailable. Please allow Camera in Chrome Settings, or tap "Device".';
+        errBox.style.display = 'block';
+        document.getElementById('cameraFallbackBanner').style.display = 'block';
+        return;
+      }
+    }
+    video.srcObject = mediaStream;
+    video.setAttribute('playsinline', '');
+    video.setAttribute('webkit-playsinline', '');
+    video.muted = true;
+    try {
+      await video.play();
+    } catch (playErr) {}
+  }
+
+  function stopCameraStream() {
+    if (mediaStream) {
+      mediaStream.getTracks().forEach(t => t.stop());
+      mediaStream = null;
+    }
+    const video = document.getElementById('cameraVideo');
+    if (video) video.srcObject = null;
+  }
+
+  async function toggleCameraFacing() {
+    currentFacingMode = currentFacingMode === 'environment' ? 'user' : 'environment';
+    await startCameraStream();
+  }
+
+  function capturePhoto() {
+    const video = document.getElementById('cameraVideo');
+    if (!video || video.readyState < 2) {
+      showToast('Camera is still loading, try again.');
+      return;
+    }
+    const c = document.createElement('canvas');
+    c.width = video.videoWidth || 1280;
+    c.height = video.videoHeight || 720;
+    c.getContext('2d').drawImage(video, 0, 0, c.width, c.height);
+    capturedDataUrl = c.toDataURL('image/jpeg', 0.9);
+
+    const preview = document.getElementById('capturedPreview');
+    preview.src = capturedDataUrl;
+    preview.style.display = 'block';
+    video.style.display = 'none';
+    document.getElementById('liveControls').style.display = 'none';
+    document.getElementById('reviewControls').style.display = 'flex';
+  }
+
+  function retakePhoto() {
+    document.getElementById('capturedPreview').style.display = 'none';
+    document.getElementById('cameraVideo').style.display = 'block';
+    document.getElementById('liveControls').style.display = 'flex';
+    document.getElementById('reviewControls').style.display = 'none';
+  }
+
+  function useCapturedPhoto() {
+    if (capturedDataUrl) loadImageIntoPreview(capturedDataUrl, true);
+    closeCameraModal();
+  }
+
+  function closeCameraModal() {
+    stopCameraStream();
+    document.getElementById('cameraModal').classList.remove('open');
+  }
+
+  function saveFinding() {
+    const name = document.getElementById('fName').value.trim();
+    const maa  = document.getElementById('fMaa').value.trim();
+    const sci  = document.getElementById('fSci').value.trim();
+    const desc = document.getElementById('fDesc').value.trim();
+    const category = document.getElementById('fCategory').value;
+    const editId = document.getElementById('editingId').value;
+
+    if (!name && !maa) {
+      showToast('Please enter at least a name or Maa name.');
+      return;
+    }
+
+    let finalImg = currentImageDataUrl;
+    if (currentImageObj) {
+      finalImg = document.getElementById('previewCanvas').toDataURL('image/jpeg', 0.88);
+    } else if (!finalImg) {
+      const emoji = category === 'Animal' ? '🦁' : category === 'Bird' ? '🦅' : '🌿';
+      finalImg = makePlaceholderSVG(name || maa, maa || name, '#1e3a2f', '#3f6212', emoji);
+    }
+
+    if (editId) {
+      const idx = findings.findIndex(f => f.id === editId);
+      if (idx >= 0) {
+        findings[idx] = { ...findings[idx], category, name, maa, sci, desc, image: finalImg };
+      }
+      showToast('Finding updated!');
+    } else {
+      findings.unshift({
+        id: 'f-' + Date.now(),
+        category, name, maa, sci, desc,
+        image: finalImg,
+        date: new Date().toLocaleDateString()
+      });
+      showToast('Finding saved!');
+    }
+
+    localStorage.setItem(STORAGE_FINDINGS, JSON.stringify(findings));
+    resetForm();
+  }
+
+  function resetForm() {
+    document.getElementById('editingId').value = '';
+    document.getElementById('formHeading').textContent = '📝 Finding Details';
+    document.getElementById('fName').value = '';
+    document.getElementById('fMaa').value = '';
+    document.getElementById('fSci').value = '';
+    document.getElementById('fDesc').value = '';
+    currentImageObj = null;
+    currentImageDataUrl = '';
+    setAiStatus('', false);
+    redrawPreview();
+  }
+
+  function downloadLabeledImage() {
+    if (!currentImageObj) {
+      showToast('Capture or upload a photo first.');
+      return;
+    }
+    const link = document.createElement('a');
+    link.download = (document.getElementById('fName').value.trim() || 'mara-finding').replace(/\s+/g, '_') + '.jpg';
+    link.href = document.getElementById('previewCanvas').toDataURL('image/jpeg', 0.92);
+    link.click();
+  }
+
+  function setFilter(cat, btn) {
+    currentFilter = cat;
+    document.querySelectorAll('.filter-row .chip').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    renderFindings();
+  }
+
+  function renderFindings() {
+    const q = (document.getElementById('searchInput').value || '').toLowerCase();
+    const list = findings.filter(f => {
+      if (currentFilter !== 'All' && f.category !== currentFilter) return false;
+      const hay = `${f.name} ${f.maa} ${f.sci} ${f.desc}`.toLowerCase();
+      return hay.includes(q);
+    });
+
+    const el = document.getElementById('findingsList');
+    if (!list.length) {
+      el.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);">No findings match your search yet.</div>`;
+      return;
+    }
+
+    el.innerHTML = list.map(f => `
+      <div class="finding-card">
+        <img class="finding-img" src="${f.image}" alt="${f.name}" />
+        <div class="finding-body">
+          <div class="finding-meta">
+            <span class="cat-tag">${f.category}</span>
+            <span style="font-size:0.75rem;color:var(--muted);">${f.date || ''}</span>
+          </div>
+          <div class="finding-title">${f.name}</div>
+          <div class="finding-maa">Maa: ${f.maa || '—'}</div>
+          <div class="finding-sci">${f.sci || ''}</div>
+          <div class="finding-desc">${f.desc || ''}</div>
+          <div class="btn-row">
+            ${isAdmin ? `<button class="btn btn-soft btn-sm" onclick="editFinding('${f.id}')">✏️ Edit</button>` : ''}
+            <button class="btn btn-soft btn-sm" onclick="shareFinding('${f.id}')">📤 Share</button>
+            ${isAdmin ? `<button class="btn btn-danger btn-sm" onclick="deleteFinding('${f.id}')">🗑️ Delete</button>` : ''}
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function editFinding(id) {
+    const f = findings.find(x => x.id === id);
+    if (!f) return;
+    document.getElementById('editingId').value = f.id;
+    document.getElementById('formHeading').textContent = '✏️ Edit Finding';
+    document.getElementById('fCategory').value = f.category;
+    document.getElementById('fName').value = f.name;
+    document.getElementById('fMaa').value = f.maa;
+    document.getElementById('fSci').value = f.sci;
+    document.getElementById('fDesc').value = f.desc;
+    loadImageIntoPreview(f.image, false);
+    switchTab('explore', document.querySelectorAll('.nav-btn')[0]);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function deleteFinding(id) {
+    if (!confirm('Delete this finding?')) return;
+    findings = findings.filter(f => f.id !== id);
+    localStorage.setItem(STORAGE_FINDINGS, JSON.stringify(findings));
+    renderFindings();
+    showToast('Deleted.');
+  }
+
+  async function shareFinding(id) {
+    const f = findings.find(x => x.id === id);
+    if (!f) return;
+    const text = `Mara Local Explorer Finding\nName: ${f.name}\nMaa: ${f.maa}\nScientific: ${f.sci}\nNotes: ${f.desc}`;
+    if (navigator.share) {
+      try { await navigator.share({ title: f.name, text }); return; } catch(e) {}
+    }
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+  }
+
+  function renderStudy() {
+    const c = document.getElementById('studyContainer');
+    if (!findings.length) {
+      c.innerHTML = `<div class="card">Add some findings first to study!</div>`;
+      return;
+    }
+    if (studyIndex >= findings.length) studyIndex = 0;
+    const f = findings[studyIndex];
+    c.innerHTML = `
+      <div class="flashcard" onclick="flipCard()">
+        <img src="${f.image}" alt="${f.name}" />
+        <div class="fc-front-label">${f.name}</div>
+        <div class="fc-hint">${studyFlipped ? 'Tap to hide details' : 'Tap to reveal Maa & Scientific name'} (${studyIndex + 1}/${findings.length})</div>
+        ${studyFlipped ? `
+          <div class="fc-answer">
+            <p><strong>Maa:</strong> ${f.maa || '—'}</p>
+            <p><strong>Scientific:</strong> <em>${f.sci || '—'}</em></p>
+            <p style="margin-top:6px;font-size:0.88rem;">${f.desc || ''}</p>
+          </div>` : ''}
+      </div>
+    `;
+  }
+  function flipCard() { studyFlipped = !studyFlipped; renderStudy(); }
+  function nextCard() { studyIndex = (studyIndex + 1) % findings.length; studyFlipped = false; renderStudy(); }
+  function prevCard() { studyIndex = (studyIndex - 1 + findings.length) % findings.length; studyFlipped = false; renderStudy(); }
+
+  function openFriendModal(id = null) {
+    document.getElementById('editFriendId').value = id || '';
+    document.getElementById('friendModalTitle').textContent = id ? 'Edit Subscriber' : 'Add Friend Subscriber';
+    if (id) {
+      const fr = friends.find(x => x.id === id);
+      if (fr) {
+        document.getElementById('frName').value = fr.name;
+        document.getElementById('frPhone').value = fr.phone;
+        document.getElementById('frPayment').value = fr.payment;
+        document.getElementById('frStatus').value = fr.status;
+        document.getElementById('frNotes').value = fr.notes || '';
+      }
+    } else {
+      document.getElementById('frName').value = '';
+      document.getElementById('frPhone').value = '';
+      document.getElementById('frNotes').value = '';
+      document.getElementById('frStatus').value = 'active';
+    }
+    document.getElementById('friendModal').classList.add('open');
+  }
+  function closeFriendModal() { document.getElementById('friendModal').classList.remove('open'); }
+
+  function saveFriend() {
+    const id = document.getElementById('editFriendId').value;
+    const name = document.getElementById('frName').value.trim();
+    const phone = document.getElementById('frPhone').value.trim();
+    const [plan, priceStr, daysStr] = document.getElementById('frPlan').value.split('|');
+    const price = Number(priceStr);
+    const days = Number(daysStr);
+    const payment = document.getElementById('frPayment').value;
+    const status = document.getElementById('frStatus').value;
+    const notes = document.getElementById('frNotes').value.trim();
+
+    if (!name) { showToast('Enter a friend name.'); return; }
+    const expiry = new Date(Date.now() + days * 86400000).toISOString().slice(0, 10);
+
+    if (id) {
+      const idx = friends.findIndex(x => x.id === id);
+      if (idx >= 0) friends[idx] = { ...friends[idx], name, phone, plan, price, payment, status, notes };
+    } else {
+      friends.unshift({ id: 'fr-' + Date.now(), name, phone, plan, price, payment, status, expiry, notes });
+    }
+    localStorage.setItem(STORAGE_FRIENDS, JSON.stringify(friends));
+    closeFriendModal();
+    renderFriends();
+    showToast('Subscriber saved!');
+  }
+
+  function toggleFriendStatus(id, newStatus) {
+    const fr = friends.find(x => x.id === id);
+    if (!fr) return;
+    fr.status = newStatus;
+    localStorage.setItem(STORAGE_FRIENDS, JSON.stringify(friends));
+    renderFriends();
+  }
+
+  function renewFriend(id) {
+    const fr = friends.find(x => x.id === id);
+    if (!fr) return;
+    const base = new Date(fr.expiry || Date.now());
+    const start = base > new Date() ? base : new Date();
+    const addDays = fr.plan.includes('Annual') ? 365 : 30;
+    fr.expiry = new Date(start.getTime() + addDays * 86400000).toISOString().slice(0, 10);
+    fr.status = 'active';
+    localStorage.setItem(STORAGE_FRIENDS, JSON.stringify(friends));
+    renderFriends();
+    showToast(`Renewed until ${fr.expiry}`);
+  }
+
+  function deleteFriend(id) {
+    if (!confirm('Remove this subscriber?')) return;
+    friends = friends.filter(x => x.id !== id);
+    localStorage.setItem(STORAGE_FRIENDS, JSON.stringify(friends));
+    renderFriends();
+  }
+
+  function whatsappFriend(id) {
+    const fr = friends.find(x => x.id === id);
+    if (!fr) return;
+    const cleanPhone = (fr.phone || '').replace(/\D/g, '');
+    const msg = `Hi ${fr.name}! Your Mara Local Explorer (${fr.plan}) access is ${fr.status.toUpperCase()} until ${fr.expiry}. Happy exploring!`;
+    window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`, '_blank');
+  }
+
+  function renderFriends() {
+    const active = friends.filter(f => f.status === 'active');
+    const pending = friends.filter(f => f.status !== 'active');
+    const revenue = active.reduce((sum, f) => sum + (f.plan.includes('Annual') ? Math.round(f.price / 12) : Number(f.price || 0)), 0);
+
+    document.getElementById('statTotalFriends').textContent = friends.length;
+    document.getElementById('statActive').textContent = active.length;
+    document.getElementById('statPending').textContent = pending.length;
+    document.getElementById('statRevenue').textContent = 'KES ' + revenue.toLocaleString();
+
+    const el = document.getElementById('friendsList');
+    if (!friends.length) {
+      el.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);">No friends added yet. Tap <strong>+ Add Friend</strong>.</div>`;
+      return;
+    }
+
+    el.innerHTML = friends.map(fr => `
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <strong>${fr.name}</strong>
+          <span class="status-pill status-${fr.status}">${fr.status}</span>
+        </div>
+        <div style="font-size:0.84rem;color:var(--muted);margin-bottom:8px;">
+          ${fr.plan} • KES ${fr.price} (${fr.payment}) • Exp: <strong>${fr.expiry}</strong><br/>
+          ${fr.notes ? '📝 ' + fr.notes : ''}
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-success btn-sm" onclick="renewFriend('${fr.id}')">↻ Renew</button>
+          <button class="btn btn-soft btn-sm" onclick="toggleFriendStatus('${fr.id}', '${fr.status === 'active' ? 'paused' : 'active'}')">${fr.status === 'active' ? '⏸ Pause' : '▶ Activate'}</button>
+          <button class="btn btn-soft btn-sm" onclick="whatsappFriend('${fr.id}')">💬 WhatsApp</button>
+          <button class="btn btn-soft btn-sm" onclick="openFriendModal('${fr.id}')">✏️</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteFriend('${fr.id}')">🗑️</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function exportBackup() {
+    const data = JSON.stringify({ findings, friends }, null, 2);
+    const blob = new Blob([data], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'mara_explorer_backup.json';
+    a.click();
+  }
+
+  function resetStarterData() {
+    if (!confirm('Restore the 4 starter Mara plant cards?')) return;
+    findings = STARTER_FINDINGS.slice();
+    localStorage.setItem(STORAGE_FINDINGS, JSON.stringify(findings));
+    renderFindings();
+    showToast('Starter plants restored!');
+  }
+
+  function normalizeImportedFinding(item) {
+    const category = ['Plant', 'Animal', 'Bird'].includes(item.category) ? item.category : 'Plant';
+    const name = (item.name || item.englishName || item.commonName || 'Unnamed').trim();
+    const maa = (item.maa || item.maaName || '').trim();
+    const sci = (item.sci || item.scientificName || item.scientific || '').trim();
+    const source = item.source ? `Source: ${item.source}` : '';
+    const notes = (item.desc || item.notes || '').trim();
+    const desc = [notes, source].filter(Boolean).join(' • ');
+    const emoji = category === 'Animal' ? '🦁' : category === 'Bird' ? '🦅' : '🌿';
+    return {
+      id: item.id || ('f-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
+      category,
+      name,
+      maa,
+      sci,
+      desc,
+      image: item.image || makePlaceholderSVG(name, maa || name, '#1e3a2f', '#3f6212', emoji),
+      date: item.date || new Date().toLocaleDateString()
+    };
+  }
+
+  function handleQuickFillSubmit(e) {
+    e.preventDefault();
+    const name = document.getElementById('qfName').value.trim();
+    if (!name) return;
+    const entry = normalizeImportedFinding({
+      category: document.getElementById('qfCategory').value,
+      name,
+      maa: document.getElementById('qfMaa').value.trim(),
+      sci: document.getElementById('qfSci').value.trim(),
+      source: document.getElementById('qfSource').value,
+      desc: document.getElementById('qfDesc').value.trim()
+    });
+    findings.unshift(entry);
+    localStorage.setItem(STORAGE_FINDINGS, JSON.stringify(findings));
+    renderFindings();
+    e.target.reset();
+    document.getElementById('qfStatus').textContent = `Saved: ${entry.name}` + (entry.maa ? ` (${entry.maa})` : '');
+    showToast('Added to Findings!');
+  }
+
+  async function handleImportFindings(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    try {
+      const parsed = JSON.parse(await file.text());
+      const rawList = Array.isArray(parsed) ? parsed : (parsed.findings || []);
+      const formatted = rawList.map(normalizeImportedFinding);
+      findings = [...formatted, ...findings];
+      localStorage.setItem(STORAGE_FINDINGS, JSON.stringify(findings));
+      renderFindings();
+      document.getElementById('qfStatus').textContent = `Imported ${formatted.length} finding(s) into your app.`;
+      showToast(`Imported ${formatted.length} finding(s)!`);
+    } catch (err) {
+      document.getElementById('qfStatus').textContent = 'Could not read that JSON file.';
+      showToast('Invalid JSON file');
+    } finally {
+      e.target.value = '';
+    }
+  }
+
+  updateAdminUI();
+  loadAiSettings();
+  applyTheme(localStorage.getItem(STORAGE_THEME) || 'savanna');
+  renderFindings();
+  renderFriends();
+</script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js', { scope: './' });
+    });
+  }
+</script>
+</body>
+</html>
