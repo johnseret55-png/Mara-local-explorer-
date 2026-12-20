@@ -1,0 +1,18 @@
+"id": "./",
+  "name": "Mara Local Explorer",
+  "short_name": "Mara Explorer",
+  "description": "AI Identifier for Plants, Animals & Birds in the Maasai Mara (English, Maa & Scientific).",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f1ea",
+  "theme_color": "#1e3a2f",
+  "icons": [
+    {
+      "src": "./icon-192.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}
